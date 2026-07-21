@@ -15,25 +15,46 @@ function Profile() {
   const isDev = (import.meta as any).env?.DEV === true;
 
   useEffect(() => {
+    // Création d'une instance d'AbortController.
+    const controller = new AbortController();
+
+    // Si l'utilisateur est connecté, on lance la récupération avec le signal d'annulation.
     if (user) {
-      fetchUserInfo();
+      fetchUserInfo(controller.signal);
+    } else {
+      setLoading(false);
     }
+
+    // Fonction de nettoyage pour couper la requête si l'utilisateur quitte la page.
+    return () => {
+      controller.abort();
+    };
   }, []);
 
-  const fetchUserInfo = async (): Promise<any> => {
+  // La fonction prend en paramètre optionnel 'signal' de type AbortSignal.
+  const fetchUserInfo = async (signal?: AbortSignal): Promise<any> => {
     try {
       setLoading(true);
+      // Transmission du signal à la requête HTTP.
       const response = await api.get(`/user/${user.id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        signal,
       });
       setUserInfo(response.data);
     } catch (err: any) {
+      // Si la requête a été annulée
+      if (err.name === 'CanceledError') {
+        return;
+      }
       setError('Failed to load user information');
       console.error(err);
     } finally {
-      setLoading(false);
+      // arrete le chargement si la requete n'a pas été annulée ==> afficher les données 
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   };
 

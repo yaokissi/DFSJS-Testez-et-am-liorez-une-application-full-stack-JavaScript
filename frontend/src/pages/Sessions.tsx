@@ -12,23 +12,46 @@ function Sessions() {
   const token = authService.getToken();
 
   useEffect(() => {
-    fetchSessions();
+    // Création d'une instance d'AbortController. Il permet d'annuler
+    // des opérations asynchrones comme des requêtes réseau (fetch, axios).
+    const controller = new AbortController();
+
+    // Lancement de la requête HTTP en lui transmettant le signal d'annulation.
+    fetchSessions(controller.signal);
+
+    // Fonction de nettoyage return on l'appelle automatiquement quand 
+    // le composant est démonté (l'utilisateur change de page). 
+    // abort() pour stopper la requête réseau si elle n'est pas encore terminée.
+    return () => {
+      controller.abort()
+    };
   }, []);
 
-  const fetchSessions = async (): Promise<any> => {
+  // La fonction prend en paramètre 'signal' de type AbortSignal.
+  const fetchSessions = async (signal?: AbortSignal): Promise<any> => {
     try {
       setLoading(true);
+      // On transmet le 'signal' d'annulation. 
       const response = await api.get<Session[]>('/session', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        signal,
       });
       setSessions(response.data);
     } catch (err: any) {
+      // Si la requête est annulée on sort de la fonction.
+      if (err.name === 'CanceledError') {
+        return;
+      }
       setError('Failed to load sessions');
       console.error(err);
     } finally {
-      setLoading(false);
+
+      // Le signal n'a pas été annulé avant de faire setLoading(false) donc le composant est monté .
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   };
 

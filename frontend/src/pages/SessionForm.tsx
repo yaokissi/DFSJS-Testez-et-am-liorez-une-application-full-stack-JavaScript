@@ -29,40 +29,63 @@ function SessionForm() {
   }, [user, navigate]);
 
   useEffect(() => {
-    fetchTeachers();
+    // Création d'une instance d'AbortController.
+    const controller = new AbortController();
+
+    // Lancement des requêtes HTTP avec le même signal d'annulation.
+    fetchTeachers(controller.signal);
     if (isEditMode) {
-      fetchSession();
+      fetchSession(controller.signal);
     }
+
+    // Fonction de nettoyage pour annuler les requêtes en cours
+    // si le composant est démonté.
+    return () => {
+      controller.abort();
+    };
   }, [id]);
 
-  const fetchTeachers = async (): Promise<any> => {
+  const fetchTeachers = async (signal?: AbortSignal): Promise<any> => {
     try {
       const response = await api.get<Teacher[]>('/teacher', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        signal,
       });
       setTeachers(response.data);
     } catch (err: any) {
+      // Si la requête a été annulée, on sort silencieusement.
+      if (err.name === 'CanceledError') {
+        return;
+      }
       console.error('Failed to fetch teachers', err);
     }
   };
 
-  const fetchSession = async (): Promise<any> => {
+  const fetchSession = async (signal?: AbortSignal): Promise<any> => {
     try {
       const response = await api.get<Session>(`/session/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        signal,
       });
       const session = response.data;
-      setFormData({
-        name: session.name,
-        date: new Date(session.date).toISOString().split('T')[0],
-        description: session.description,
-        teacherId: session.teacher.id,
-      });
+      // On s'assure que le composant est toujours monté avant de mettre à jour l'état.
+      if (!signal?.aborted) {
+        setFormData({
+          name: session.name,
+          date: new Date(session.date).toISOString().split('T')[0],
+          description: session.description,
+          teacherId: session.teacher.id,
+        });
+      }
     } catch (err: any) {
+      // Si la requête a été annulée, on sort silencieusement.
+      if (err.name === 'CanceledError') {
+        return;
+      }
       setError('Failed to load session');
       console.error(err);
     }

@@ -14,23 +14,42 @@ function SessionDetail() {
   const token = authService.getToken();
 
   useEffect(() => {
-    fetchSession();
+    // Création d'une instance d'AbortController.
+    const controller = new AbortController();
+
+    // Lancement de la requête HTTP en lui transmettant le signal d'annulation.
+    fetchSession(controller.signal);
+
+    // Fonction de nettoyage si le composant est démonté (changement de page),
+    // on annule immédiatement la requête.
+    return () => {
+      controller.abort();
+    };
   }, [id]);
 
-  const fetchSession = async (): Promise<any> => {
+  // La fonction prend en paramètre optionnel 'signal' de type AbortSignal.
+  const fetchSession = async (signal?: AbortSignal): Promise<any> => {
     try {
       setLoading(true);
       const response = await api.get<Session>(`/session/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        signal, // On transmet le 'signal' d'annulation.
       });
       setSession(response.data);
     } catch (err: any) {
+      // Si la requête a été annulée (le nom de l'erreur est 'CanceledError'),
+      // on sort silencieusement de la fonction.
+      if (err.name === 'CanceledError') {
+        return;
+      }
       setError('Failed to load session details');
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   };
 
