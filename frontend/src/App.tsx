@@ -1,3 +1,4 @@
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Login from './pages/Login';
@@ -8,12 +9,18 @@ import SessionForm from './pages/SessionForm';
 import Profile from './pages/Profile';
 import { authService } from './services/auth.service';
 
-function PrivateRoute({ children }: any) {
-  const isAuthenticated = authService.isAuthenticated();
-  return isAuthenticated ? children : <Navigate to="/login" />;
+interface PrivateRouteProps {
+  children: React.ReactNode;
 }
 
-function App() {
+// pour garantir que la fonction retourne bien du code React JSX 
+function PrivateRoute({ children }: PrivateRouteProps): React.JSX.Element {
+  const isAuthenticated = authService.isAuthenticated();
+  return isAuthenticated ? (children as React.JSX.Element) : <Navigate to="/login" />;
+}
+
+// pour garantir que la fonction retourne bien du code React JSX 
+function App(): React.JSX.Element {
   return (
     <Router>
       <div className="min-h-screen bg-gray-100">

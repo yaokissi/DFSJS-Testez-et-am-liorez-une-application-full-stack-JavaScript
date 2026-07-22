@@ -1,23 +1,30 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../services/api';
 import { authService } from '../services/auth.service';
 import { Teacher, Session } from '../types';
 
-function SessionForm() {
+interface SessionFormState {
+  name: string;
+  date: string;
+  description: string;
+  teacherId: number | '';
+}
+
+function SessionForm(): React.JSX.Element {
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const isEditMode = !!id;
 
-  const [formData, setFormData] = useState<any>({
+  const [formData, setFormData] = useState<SessionFormState>({
     name: '',
     date: '',
     description: '',
     teacherId: '',
   });
-  const [teachers, setTeachers] = useState<any>([]);
-  const [loading, setLoading] = useState<any>(false);
-  const [error, setError] = useState<any>('');
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
   const user = authService.getCurrentUser();
   const token = authService.getToken();
 
@@ -45,7 +52,7 @@ function SessionForm() {
     };
   }, [id]);
 
-  const fetchTeachers = async (signal?: AbortSignal): Promise<any> => {
+  const fetchTeachers = async (signal?: AbortSignal): Promise<void> => {
     try {
       const response = await api.get<Teacher[]>('/teacher', {
         headers: {
@@ -63,7 +70,7 @@ function SessionForm() {
     }
   };
 
-  const fetchSession = async (signal?: AbortSignal): Promise<any> => {
+  const fetchSession = async (signal?: AbortSignal): Promise<void> => {
     try {
       const response = await api.get<Session>(`/session/${id}`, {
         headers: {
@@ -91,16 +98,18 @@ function SessionForm() {
     }
   };
 
-  const handleChange = (e: any): any => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ): void => {
     const value =
-      e.target.name === 'teacherId' ? parseInt(e.target.value) : e.target.value;
+      e.target.name === 'teacherId' ? (e.target.value === '' ? '' : parseInt(e.target.value)) : e.target.value;
     setFormData({
       ...formData,
       [e.target.name]: value,
     });
   };
 
-  const handleSubmit = async (e: any): Promise<any> => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -135,11 +144,11 @@ function SessionForm() {
             {isEditMode ? 'Edit Session' : 'Create New Session'}
           </h1>
 
-          {error ? (
+          {error && (
             <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
               {error}
             </div>
-          ) : null}
+          )}
 
           <form onSubmit={handleSubmit}>
             <div className="mb-4">
@@ -182,7 +191,7 @@ function SessionForm() {
                 required
               >
                 <option value="">Select a teacher</option>
-                {teachers.map((teacher: any) => (
+                {teachers.map((teacher: Teacher) => (
                   <option key={teacher.id} value={teacher.id}>
                     {teacher.firstName} {teacher.lastName}
                   </option>
