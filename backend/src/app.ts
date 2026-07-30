@@ -25,10 +25,12 @@ app.get('/api/health', (req, res) => {
 // Middleware d'erreur global
 app.use(errorMiddleware);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-});
+// Start server uniquement hors mode de test (Supertest se charge de démarrer le serveur en test)
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  });
+}
 
 export default app;
