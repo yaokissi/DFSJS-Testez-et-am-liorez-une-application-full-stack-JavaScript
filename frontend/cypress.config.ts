@@ -1,17 +1,27 @@
 import { defineConfig } from 'cypress';
+// @ts-ignore - cypress-mochawesome-reporter n'a pas de déclarations TypeScript d'origine
+import mochawesomeReporter from 'cypress-mochawesome-reporter/plugin';
 
-// Configuration principale de Cypress pour nos tests E2E
+// Configuration principale de Cypress avec le reporter HTML Mochawesome
 export default defineConfig({
+  reporter: 'cypress-mochawesome-reporter',
+  reporterOptions: {
+    reportDir: 'cypress/reports',
+    charts: true,
+    reportPageTitle: 'Yoga Studio - Cypress E2E Test Report',
+    embeddedScreenshots: true,
+    inlineAssets: true,
+    saveAllAttempts: false,
+  },
   e2e: {
-    // URL de base de notre application React en dev
     baseUrl: 'http://localhost:3000',
-    // Emplacement de nos fichiers de tests E2E
     specPattern: 'cypress/e2e/**/*.cy.{js,jsx,ts,tsx}',
-    // Fichier d'initialisation Cypress chargé avant chaque suite E2E
     supportFile: 'cypress/support/e2e.ts',
-    // Désactive l'enregistrement vidéo pour accélérer l'exécution en CLI
     video: false,
-    // Prend une capture d'écran automatique en cas d'échec d'un test
     screenshotOnRunFailure: true,
+    setupNodeEvents(on, config) {
+      mochawesomeReporter(on);
+      return config;
+    },
   },
 });
