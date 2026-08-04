@@ -1,92 +1,102 @@
-# Yoga Studio Management System
+# 🧘 Yoga Studio Management System
 
-A full-stack web application for managing yoga studio operations, including session scheduling, teacher management, and user registrations.
+Une application web full-stack de gestion pour un studio de yoga, incluant la planification de sessions, la gestion des professeurs, l'authentification et l'inscription des utilisateurs.
 
-## Tech Stack
+---
 
-### Backend
-- Node.js 22 LTS
-- Express.js 4.x
-- TypeScript 5.4+ (Strict Mode)
-- Prisma ORM
-- PostgreSQL 16
-- Zod (validation)
-- JWT (authentication)
-- bcrypt (password hashing)
+## 🛠️ Stack Technique
 
-### Frontend
-- React 19 (Hooks only)
-- TypeScript 5.9+ (Strict Mode)
-- Vite 7.x
-- TailwindCSS 4.x
-- React Router 6.x
-- Axios
+### Back-End
+- **Runtime** : Node.js 22 LTS
+- **Framework** : Express.js 4.x (Architecture 3-Tiers : Routes ➔ Contrôleurs ➔ Services ➔ Repositories)
+- **Langage** : TypeScript (Mode strict)
+- **ORM & BDD** : Prisma ORM & PostgreSQL 16
+- **Validation & Sécurité** : Zod (DTOs), JWT (Authentication), bcrypt (Hachage de mot de passe)
+- **Tests** : Vitest, Supertest, @vitest/coverage-v8
 
-### Infrastructure
-- Docker + Docker Compose
-- PostgreSQL container
+### Front-End
+- **Framework** : React 19 (Hooks uniquement)
+- **Langage** : TypeScript (Mode strict)
+- **Build Tool** : Vite 7.x
+- **Styles** : Vanilla CSS & TailwindCSS 4.x
+- **Routage & HTTP** : React Router 6.x, Axios
+- **Tests** : Vitest, React Testing Library, jsdom, Cypress (E2E), mochawesome
 
-## Features
+---
 
-### Authentication
-- User registration
-- User login with JWT tokens
+## 📊 Rapports de Couverture de Test (Test Coverage)
 
-### Sessions Management
-- List all yoga sessions
-- View session details
-- Create new sessions (admin only)
-- Update sessions (admin only)
-- Delete sessions (admin only)
-- Join/leave sessions (regular users)
+Le projet respecte et dépasse largement l'exigence minimale de **80% de couverture de code** sur tous les indicateurs (hors DTOs / schémas Zod du backend).
 
-### Teachers
-- View list of teachers
-- View teacher details
+### 🟢 1. Front-End (Tests Unitaires & d'Intégration - Vitest)
+- **Nombre de tests** : 63 tests réussis (100% pass)
+- **Rapport HTML** : `frontend/coverage/index.html`
 
-### User Profile
-- View user profile
-- Delete user account
+| Indicateur | Seuil exigé | Résultat obtenu | Statut |
+| :--- | :---: | :---: | :---: |
+| **Instructions (Statements)** | 80.00% | **97.02%** | ✅ VALIDE |
+| **Conditions (Branches)** | 80.00% | **89.31%** | ✅ VALIDE |
+| **Fonctions (Functions)** | 80.00% | **100.00%** | ✅ VALIDE |
+| **Lignes (Lines)** | 80.00% | **98.49%** | ✅ VALIDE |
 
-## Prerequisites
+---
 
-- Node.js 22 LTS or higher
-- Docker and Docker Compose
-- npm or yarn
+### 🟢 2. Front-End (Tests End-to-End - Cypress)
+- **Nombre de tests** : 15 scénarios E2E réussis sur 7 specs (100% pass)
+- **Rapport HTML** : `frontend/cypress/reports/index.html` (Mochawesome HTML Report)
+- **Couverture fonctionnelle** : Auth (Login/Register/Logout), Gestion de profil & Suppression, Consultation des sessions, Droits Administrateur (Création/Édition/Suppression), Inscription/Désinscription des élèves.
 
-## Installation
+---
 
-### 1. Clone the repository
+### 🟢 3. Back-End (Tests Unitaires & d'Intégration API - Vitest & Supertest)
+- **Nombre de tests** : 106 tests réussis (100% pass)
+- **Rapport HTML** : `backend/coverage/index.html`
+- **Exclusion** : Schémas Zod / DTOs (`src/dto/**`) exclus du calcul conformément aux consignes.
 
+| Indicateur | Seuil exigé | Résultat obtenu | Statut |
+| :--- | :---: | :---: | :---: |
+| **Instructions (Statements)** | 80.00% | **98.83%** | ✅ VALIDE |
+| **Conditions (Branches)** | 80.00% | **95.42%** | ✅ VALIDE |
+| **Fonctions (Functions)** | 80.00% | **98.68%** | ✅ VALIDE |
+| **Lignes (Lines)** | 80.00% | **98.70%** | ✅ VALIDE |
+
+---
+
+## 🚀 Préréquis
+
+- **Node.js** v22 LTS ou supérieur
+- **Docker** & Docker Compose (pour PostgreSQL)
+- **npm** (v10 ou supérieur)
+
+---
+
+## ⚙️ Installation du Projet
+
+### 1. Cloner le projet
 ```bash
-cd p4-dfsjs-starter
+git clone https://github.com/yaokissi/DFSJS-Testez-et-am-liorez-une-application-full-stack-JavaScript.git
+cd DFSJS-Testez-et-am-liorez-une-application-full-stack-JavaScript
 ```
 
-### 2. Install Backend Dependencies
-
+### 2. Installer les dépendances du Back-End
 ```bash
 cd backend
 npm install
 ```
 
-### 3. Install Frontend Dependencies
-
+### 3. Installer les dépendances du Front-End
 ```bash
 cd ../frontend
 npm install
 ```
 
-### 4. Set up Environment Variables
-
-Create a `.env` file in the `backend` directory:
-
+### 4. Configurer les variables d'environnement
+Créez un fichier `.env` dans le dossier `backend` :
 ```bash
 cd ../backend
 cp .env.example .env
 ```
-
-The default configuration should work with Docker Compose:
-
+Contenu par défaut du fichier `backend/.env` :
 ```env
 DATABASE_URL="postgresql://yogauser:yogapass@localhost:5432/yogastudio"
 JWT_SECRET="your-secret-key-change-me-in-production"
@@ -94,237 +104,107 @@ PORT=8080
 NODE_ENV=development
 ```
 
-### 5. Start PostgreSQL with Docker
+---
 
-From the project root:
+## 🗄️ Initialisation de la Base de Données
 
+### 1. Démarrer le conteneur PostgreSQL Docker
+À la racine du projet :
 ```bash
 docker-compose up -d
 ```
 
-This will start a PostgreSQL container on port 5432.
-
-### 6. Run Database Migrations
-
+### 2. Exécuter les migrations Prisma & Seeder la BDD
+Dans le dossier `backend` :
 ```bash
 cd backend
 npm run prisma:migrate
-```
-
-### 7. Seed the Database
-
-```bash
 npm run prisma:seed
 ```
 
-This will create:
-- 1 admin user: `yoga@studio.com` / `test!1234`
-- 1 regular user: `user@test.com` / `test!1234`
-- 3 teachers
-- 4 yoga sessions
+Comptes créés par le seeder :
+- 👑 **Administrateur** : `yoga@studio.com` / `test!1234`
+- 👤 **Utilisateur Standard** : `user@test.com` / `test!1234`
 
-## Running the Application
+---
 
-### Start the Backend (Terminal 1)
+## 🖥️ Lancement de l'Application
 
+### 1. Démarrer le serveur Back-End (Terminal 1)
 ```bash
 cd backend
 npm run dev
 ```
+L'API REST s'exécute sur `http://localhost:8080`.
 
-The API will run on `http://localhost:8080`
-
-### Start the Frontend (Terminal 2)
-
+### 2. Démarrer l'application Front-End (Terminal 2)
 ```bash
 cd frontend
 npm run dev
 ```
+Le client Web s'exécute sur `http://localhost:3000`.
 
-The frontend will run on `http://localhost:3000`
+---
 
-## Default Credentials
+## 🧪 Exécution des Tests & Génération des Rapports
 
-**Admin User:**
-- Email: `yoga@studio.com`
-- Password: `test!1234`
-
-**Regular User:**
-- Email: `user@test.com`
-- Password: `test!1234`
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login and get JWT token
-
-### Sessions
-- `GET /api/session` - Get all sessions (protected)
-- `GET /api/session/:id` - Get session by ID (protected)
-- `POST /api/session` - Create session (admin only)
-- `PUT /api/session/:id` - Update session (admin only)
-- `DELETE /api/session/:id` - Delete session (admin only)
-- `POST /api/session/:id/participate/:userId` - Join session (protected)
-- `DELETE /api/session/:id/participate/:userId` - Leave session (protected)
-
-### Teachers
-- `GET /api/teacher` - Get all teachers (protected)
-- `GET /api/teacher/:id` - Get teacher by ID (protected)
-
-### Users
-- `GET /api/user/:id` - Get user by ID (protected)
-- `DELETE /api/user/:id` - Delete user account (protected)
-
-## Database Schema
-
-```prisma
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  firstName String
-  lastName  String
-  password  String
-  admin     Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  sessions  SessionParticipation[]
-}
-
-model Teacher {
-  id        Int      @id @default(autoincrement())
-  firstName String
-  lastName  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  sessions  Session[]
-}
-
-model Session {
-  id          Int       @id @default(autoincrement())
-  name        String
-  date        DateTime
-  description String
-  teacherId   Int
-  teacher     Teacher   @relation(fields: [teacherId], references: [id])
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  participants SessionParticipation[]
-}
-
-model SessionParticipation {
-  sessionId Int
-  userId    Int
-  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([sessionId, userId])
-}
-```
-
-## Development Scripts
-
-### Backend
-
+### 📱 1. Tests Front-End (Vitest + React Testing Library)
+Dans le dossier `frontend` :
 ```bash
-npm run dev          # Start development server with nodemon
-npm run build        # Build TypeScript to JavaScript
-npm start            # Start production server
-npm run prisma:generate  # Generate Prisma client
-npm run prisma:migrate   # Run database migrations
-npm run prisma:seed      # Seed the database
-npm run prisma:studio    # Open Prisma Studio
+cd frontend
+npm run test:run        # Exécute tous les 63 tests unitaires & d'intégration
+npm run test:coverage   # Génère le rapport de couverture (frontend/coverage/index.html)
 ```
 
-### Frontend
-
+### 🌐 2. Tests End-to-End Front-End (Cypress)
+Dans le dossier `frontend` :
 ```bash
-npm run dev          # Start Vite development server
-npm run build        # Build for production
-npm run preview      # Preview production build
+cd frontend
+npm run cypress:run     # Lance les 15 tests E2E et génère le rapport Mochawesome (frontend/cypress/reports/index.html)
+npm run cypress:open    # Ouvre l'interface graphique interactive de Cypress
 ```
 
-## Project Structure
+### ⚙️ 3. Tests Back-End (Vitest + Supertest)
+Dans le dossier `backend` :
+```bash
+cd backend
+npm run test:run        # Exécute tous les 106 tests unitaires & d'intégration API
+npm run test:coverage   # Génère le rapport de couverture (backend/coverage/index.html)
+```
+
+---
+
+## 📂 Structure du Projet
 
 ```
-p4-dfsjs-starter/
+.
 ├── backend/
 │   ├── src/
-│   │   ├── controllers/      # Request handlers
-│   │   ├── middleware/       # Auth middleware
-│   │   ├── dto/              # Zod validation schemas
-│   │   ├── utils/            # JWT utilities
-│   │   ├── routes/           # API routes
-│   │   └── app.ts            # Express app setup
-│   ├── prisma/
-│   │   ├── schema.prisma     # Database schema
-│   │   └── seed.ts           # Database seeding
-│   ├── package.json
-│   ├── tsconfig.json
-│   └── .env
+│   │   ├── controllers/      # Contrôleurs HTTP (intégration Supertest)
+│   │   ├── services/         # Logique métier (unitaires Vitest)
+│   │   ├── repositories/     # Requêtes Prisma DB
+│   │   ├── middleware/       # Middlewares JWT & Gestion des erreurs
+│   │   ├── dto/              # Schémas Zod (exclus de la couverture)
+│   │   └── app.ts            # Configuration Express
+│   ├── prisma/               # Schéma Prisma & fichier de seed
+│   ├── coverage/             # Rapport de couverture Back-End
+│   └── vitest.config.ts      # Config Vitest Back-End (seuil 80%)
 ├── frontend/
 │   ├── src/
-│   │   ├── pages/            # React page components
-│   │   ├── components/       # Reusable components
-│   │   ├── services/         # API services
-│   │   ├── types/            # TypeScript types
-│   │   ├── App.tsx
-│   │   └── main.tsx
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── tailwind.config.js
+│   │   ├── pages/            # Composants React de pages & tests unitaires/intégration
+│   │   ├── components/       # Composants réutilisables (Navbar, etc.)
+│   │   └── services/         # Appel d'API Axios
+│   ├── cypress/
+│   │   ├── e2e/              # 7 fichiers de spécifications E2E Cypress
+│   │   └── reports/          # Rapport HTML Mochawesome Cypress
+│   ├── coverage/             # Rapport de couverture Front-End
+│   └── cypress.config.ts     # Config Cypress & reporter HTML
 ├── docker-compose.yml
 └── README.md
 ```
 
-## Testing
+---
 
-The project supports comprehensive testing with the following frameworks:
-- **Unit tests**: For testing individual components and utilities
-- **Integration tests**: For testing API endpoints
-- **End-to-end tests**: For testing critical user flows
+## 📜 Licence
 
-Run tests with the appropriate npm scripts in each directory.
-
-## Troubleshooting
-
-### Database connection issues
-```bash
-# Check if PostgreSQL is running
-docker ps
-
-# Restart PostgreSQL
-docker-compose restart postgres
-
-# View logs
-docker-compose logs postgres
-```
-
-### Port already in use
-```bash
-# Check what's using port 8080
-lsof -i :8080
-
-# Check what's using port 3000
-lsof -i :3000
-
-# Kill the process if needed
-kill -9 <PID>
-```
-
-### Prisma issues
-```bash
-# Reset database (WARNING: deletes all data)
-npx prisma migrate reset
-
-# Regenerate Prisma client
-npx prisma generate
-```
-
-## Contributing
-
-Please follow the existing code style and ensure all tests pass before submitting changes.
-
-## License
-
-MIT
+MIT - Projet réalisé dans le cadre de la formation OpenClassrooms (Développeur Full-Stack JavaScript).
