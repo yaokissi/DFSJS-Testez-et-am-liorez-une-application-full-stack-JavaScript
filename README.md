@@ -365,12 +365,6 @@ npx prisma generate
 
 ---
 
-## Contributing
-
-Veuillez suivre le style de code existant et vous assurer que tous les tests passent avant de soumettre des modifications.
-
----
-
 ## Licence
 
 MIT
