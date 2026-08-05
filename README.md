@@ -354,8 +354,24 @@ lsof -i :3000
 kill -9 <PID>
 ```
 
+### Problèmes avec Prisma
+```bash
+# Réinitialiser la base de données (ATTENTION : supprime toutes les données)
+npx prisma migrate reset
+
+# Régénérer le client Prisma
+npx prisma generate
+```
+
+---
+
+## Contributing
+
+Veuillez suivre le style de code existant et vous assurer que tous les tests passent avant de soumettre des modifications.
+
 ---
 
 ## Licence
 
-MIT - Réalisé dans le cadre du projet OpenClassrooms (Développeur Full-Stack JavaScript).
+MIT
+
